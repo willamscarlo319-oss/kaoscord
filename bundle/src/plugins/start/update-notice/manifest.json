@@ -1,0 +1,16 @@
+{
+  "id": "kaoscord.update-notice",
+  "name": "Aviso de nova versão",
+  "description": "Avisa quando sai uma nova versão do KaosCord ou do Discord e explica como instalar pelo KaosCord Manager.",
+  "i18n": {
+    "en": {
+      "name": "New version notice",
+      "description": "Lets you know when a new KaosCord or Discord version is out and how to install it with KaosCord Manager."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "DownloadIcon",
+  "enabledByDefault": true
+}

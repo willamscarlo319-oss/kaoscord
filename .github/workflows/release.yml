@@ -1,0 +1,213 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      versionName:
+        description: Version name (e.g. 1.0.0), also used as the release tag
+        required: true
+        type: string
+      versionCode:
+        description: Version code (e.g. 1000)
+        required: true
+        type: number
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: 25
+  PATCHES_PUBLIC_KEY: 6e1a3b1d1b7cf8bee1c2e21e42cb9a0f2e5cc6e41854c0871eaeb04bf4e02518
+
+jobs:
+  release:
+    name: Build & release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION_NAME: ${{ inputs.versionName }}
+      VERSION_CODE: ${{ inputs.versionCode }}
+    steps:
+      - name: Validate inputs
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          PATCHES_SIGNING_KEY: ${{ secrets.PATCHES_SIGNING_KEY }}
+        run: |
+          for name in KEYSTORE KEYSTORE_PASSWORD KEY_PASSWORD KEY_ALIAS PATCHES_SIGNING_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is required for releases."
+              exit 1
+            fi
+          done
+          if ! [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid versionName: $VERSION_NAME"
+            exit 1
+          fi
+          if ! [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Invalid versionCode: $VERSION_CODE"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check release is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$VERSION_NAME" >/dev/null 2>&1; then
+            echo "::error::Release $VERSION_NAME already exists."
+            exit 1
+          fi
+
+      - name: Bump version
+        run: |
+          sed -i -E \
+            -e "s/^(\s*versionCode = ).*/\1$VERSION_CODE/" \
+            -e "s/^(\s*versionName = ).*/\1\"$VERSION_NAME\"/" \
+            android/build.gradle.kts
+          sed -i -E "s/^(\s*\"version\": )\"[^\"]*\"/\1\"$VERSION_NAME\"/" bundle/package.json
+          git diff android/build.gradle.kts bundle/package.json
+
+          if git diff --quiet android/build.gradle.kts bundle/package.json; then
+            echo "Version unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: bump version to $VERSION_NAME ($VERSION_CODE)" android/build.gradle.kts bundle/package.json
+          fi
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: bundle/.dvmrc
+          cache: true
+          cache-hash: ${{ hashFiles('bundle/deno.lock') }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Decode keystore
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/signing-key.jks"
+
+      - name: Install the Reseam CLI and bundle signing key
+        env:
+          PATCHES_SIGNING_KEY: ${{ secrets.PATCHES_SIGNING_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/reseam"
+          version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' android/patches/settings.gradle.kts)
+          curl -fsSL -o "$RUNNER_TEMP/reseam/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+          chmod +x "$RUNNER_TEMP/reseam/reseam"
+          echo "$PATCHES_SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/reseam/bundle-signing.key"
+          echo "RESEAM_BIN=$RUNNER_TEMP/reseam/reseam" >> "$GITHUB_ENV"
+          echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/reseam/bundle-signing.key" >> "$GITHUB_ENV"
+
+      - name: Build APKs and patch bundle
+        env:
+          RESEAM_RELEASE_VERSION: ${{ inputs.versionName }}
+          KEYSTORE_FILE: ${{ runner.temp }}/signing-key.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :android:assembleDebug :android:assembleRelease :android-patches:bundle
+
+      - name: Collect artifacts
+        run: |
+          mkdir dist
+          # Android
+          mv android/build/outputs/apk/debug/android-debug.apk dist/app-debug.apk
+          mv android/build/outputs/apk/release/android-release.apk dist/app-release.apk
+          # Android patches
+          mv android/patches/build/reseam/kaoscord.reseam dist/kaoscord.reseam
+          # Bundle
+          mv bundle/build/bundle/release/kaoscord.bundle dist/kaoscord.bundle
+          mv bundle/build/bundle/release/kaoscord.js dist/kaoscord.js
+          mv bundle/build/bundle/release/manifest.json dist/manifest.json
+          "$RESEAM_BIN" bundle list dist/kaoscord.reseam
+          signer=$("$RESEAM_BIN" bundle list --json dist/kaoscord.reseam | jq -r '.bundles[0].public_key')
+          if [ "$signer" != "$PATCHES_PUBLIC_KEY" ]; then
+            echo "::error::kaoscord.reseam is signed by $signer, the manager trusts $PATCHES_PUBLIC_KEY"
+            exit 1
+          fi
+          ls -l dist
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apks
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Upload patch bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-patches
+          path: dist/kaoscord.reseam
+          if-no-files-found: error
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-bundle
+          path: |
+            dist/kaoscord.bundle
+            dist/kaoscord.js
+            dist/manifest.json
+          if-no-files-found: error
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin HEAD
+          gh release create "$VERSION_NAME" \
+            --target "$(git rev-parse HEAD)" \
+            --title "$VERSION_NAME" \
+            --generate-notes \
+            dist/app-debug.apk dist/app-release.apk dist/kaoscord.reseam \
+            dist/kaoscord.bundle dist/kaoscord.js dist/manifest.json
+
+      - name: Mirror to GitHub Pages
+        if: ${{ !contains(inputs.versionName, '-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          site="$(mktemp -d)"
+          mkdir -p "$site/releases/$VERSION_NAME"
+          cp dist/app-release.apk dist/kaoscord.reseam dist/kaoscord.bundle dist/kaoscord.js dist/manifest.json "$site/releases/$VERSION_NAME/"
+          discord=$(sed -n 's/.*"com\.discord"("\([^"]*\)").*/\1/p' android/patches/apps/discord/patch/src/main/kotlin/app/kaoscord/patches/discord/Discord.kt)
+          jq -cn --arg tag "$VERSION_NAME" --arg discord "$discord" '{tag: $tag} + (if $discord == "" then {} else {discord: $discord} end)' > "$site/releases/latest.json"
+          touch "$site/.nojekyll"
+          cd "$site"
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "mirror $VERSION_NAME"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" gh-pages

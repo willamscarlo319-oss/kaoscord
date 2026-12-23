@@ -1,0 +1,17 @@
+{
+  "id": "kaoscord.api",
+  "name": "API de plugins",
+  "description": "Base que os plugins usam para funcionar no KaosCord.",
+  "i18n": {
+    "en": {
+      "name": "Plugin API",
+      "description": "Provides KaosCord's plugin API."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "PollsIcon",
+  "essential": true,
+  "api": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "kaoscord.logging",
+  "name": "Registros (logs)",
+  "description": "Guarda registros que ajudam a encontrar e corrigir problemas do KaosCord.",
+  "i18n": {
+    "en": {
+      "name": "Logging",
+      "description": "Logs that help the KaosCord developers."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "PaperIcon",
+  "enabledByDefault": true,
+  "build": {
+    "devOnly": true
+  }
+}

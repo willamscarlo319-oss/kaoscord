@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kaoscord">KaosCord</string>
+    <string name="kaoscord_description">Carrega o KaosCord e os plugins dele no Discord.</string>
+    <string name="module_title">Módulo Xposed do KaosCord</string>
+    <string name="module_description">O APK do módulo Xposed do KaosCord que será carregado.</string>
+    <string name="change_app_name">Mudar o nome do app</string>
+    <string name="change_app_name_description">Mostra o Discord com outro nome no launcher e nas configurações do Android.</string>
+    <string name="app_name_title">Nome do app</string>
+    <string name="app_name_description">O nome mostrado no launcher.</string>
+    <string name="change_package_name">Mudar o nome do pacote</string>
+    <string name="change_package_name_description">Instala o Discord com um pacote próprio, para funcionar junto com o original.</string>
+    <string name="package_name_title">Nome do pacote</string>
+    <string name="package_name_description">O nome do pacote usado para instalar o Discord.</string>
+    <string name="enable_debugging">Ativar depuração</string>
+    <string name="enable_debugging_description">Marca o Discord como depurável, para o adb usar run-as e anexar depuradores sem root.</string>
+    <string name="kaoscord_icon">Ícone do KaosCord</string>
+    <string name="kaoscord_icon_description">Coloca o ícone do Discord no roxo do KaosCord.</string>
+    <string name="discord_icon">Ícone do Discord</string>
+    <string name="discord_icon_description">Usa o azul original do Discord no ícone, no lugar do amarelo da versão Alpha.</string>
+</resources>

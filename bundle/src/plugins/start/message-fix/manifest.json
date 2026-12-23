@@ -1,0 +1,16 @@
+{
+  "id": "kaoscord.message-fix",
+  "name": "Correção de envio de mensagens",
+  "description": "Garante que cada mensagem enviada tenha um identificador, evitando falhas no envio.",
+  "i18n": {
+    "en": {
+      "name": "MessageFix",
+      "description": "Makes sure every sent message has a nonce."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "WrenchIcon",
+  "enabledByDefault": true
+}

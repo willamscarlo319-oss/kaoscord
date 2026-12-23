@@ -1,0 +1,19 @@
+{
+  "id": "kaoscord.admin",
+  "name": "Administração",
+  "description": "Avisa ao servidor do KaosCord quais contas usam o app e mostra o painel de administração para a equipe.",
+  "i18n": {
+    "en": {
+      "name": "Administration",
+      "description": "Tells the KaosCord server which accounts use the app and shows the admin panel to the team."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "ShieldUserIcon",
+  "essential": true,
+  "dependencies": {
+    "kaoscord.settings": {}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "kaoscord.user-badges",
+  "name": "Insígnias do KaosCord",
+  "description": "Mostra insígnias nos perfis de colaboradores e apoiadores do KaosCord.",
+  "i18n": {
+    "en": {
+      "name": "User Badges",
+      "description": "Badges for KaosCord contributors and supporters."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "ShieldUserIcon",
+  "essential": true
+}

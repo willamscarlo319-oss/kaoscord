@@ -1,0 +1,16 @@
+{
+  "id": "kaoscord.themes.defaults",
+  "name": "Temas padrão",
+  "description": "Baixa as cores e as fontes do KaosCord na primeira vez que o app abre.",
+  "i18n": {
+    "en": {
+      "name": "Default themes",
+      "description": "Downloads KaosCord's colors and fonts the first time the app opens."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "PaintPaletteIcon",
+  "enabledByDefault": true
+}

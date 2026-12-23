@@ -1,0 +1,19 @@
+{
+  "id": "kaoscord.settings.plugins",
+  "name": "Gerenciador de plugins",
+  "description": "Tela para instalar, configurar e atualizar plugins.",
+  "i18n": {
+    "en": {
+      "name": "Plugin Settings",
+      "description": "KaosCord's plugin management interface."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "PuzzlePieceIcon",
+  "essential": true,
+  "dependencies": {
+    "kaoscord.settings": {}
+  }
+}

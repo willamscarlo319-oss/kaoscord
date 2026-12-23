@@ -1,0 +1,5 @@
+[bundle]
+name = "kaoscord"
+author = "KaosCord"
+description = "KaosCord for Discord"
+format_version = 1

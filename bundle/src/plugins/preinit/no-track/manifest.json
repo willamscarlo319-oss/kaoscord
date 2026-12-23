@@ -1,0 +1,16 @@
+{
+  "id": "kaoscord.no-track",
+  "name": "Sem rastreamento",
+  "description": "Desliga a coleta de dados de uso do Discord e o envio de relatórios de erro (Sentry).",
+  "i18n": {
+    "en": {
+      "name": "No Tracking",
+      "description": "Disables Discord and Sentry analytics."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "AnalyticsIcon",
+  "enabledByDefault": true
+}

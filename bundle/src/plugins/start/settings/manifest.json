@@ -1,0 +1,16 @@
+{
+  "id": "kaoscord.settings",
+  "name": "Configurações do KaosCord",
+  "description": "Tela de configurações do KaosCord.",
+  "i18n": {
+    "en": {
+      "name": "Settings",
+      "description": "KaosCord's settings interface."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "SettingsIcon",
+  "essential": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "kaoscord.recovery",
+  "name": "Modo de recuperação",
+  "description": "Mostra opções para resolver problemas quando o KaosCord dá erro.",
+  "i18n": {
+    "en": {
+      "name": "Recovery",
+      "description": "Handles errors and offers troubleshooting options for KaosCord."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "ShieldIcon",
+  "essential": true,
+  "dependencies": {
+    "kaoscord.settings": {}
+  }
+}

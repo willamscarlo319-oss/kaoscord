@@ -1,0 +1,19 @@
+{
+  "id": "kaoscord.api.themes",
+  "name": "API de temas",
+  "description": "Este recurso precisa que uma atualização seja instalada.",
+  "i18n": {
+    "en": {
+      "name": "Themes API",
+      "description": "This feature needs an update to be installed."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "PaintPaletteIcon",
+  "version": "0.0.0",
+  "enabledByDefault": true,
+  "defaultSource": true,
+  "api": true
+}

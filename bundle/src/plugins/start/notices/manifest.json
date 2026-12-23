@@ -1,0 +1,19 @@
+{
+  "id": "kaoscord.notices",
+  "name": "Avisos do KaosCord",
+  "description": "Mostra a conversa KaosCord, com avisos e novidades da equipe. Ela só existe no app e não dá para responder.",
+  "i18n": {
+    "en": {
+      "name": "KaosCord Notices",
+      "description": "Shows the KaosCord conversation with notices and updates from the team. It only exists in the app and can't be replied to."
+    }
+  },
+  "author": {
+    "name": "KaosCord"
+  },
+  "icon": "AnnouncementsIcon",
+  "essential": true,
+  "dependencies": {
+    "kaoscord.settings": {}
+  }
+}
