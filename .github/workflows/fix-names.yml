@@ -1,0 +1,31 @@
+name: Fix Filenames
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT }}
+      - name: Rename files containing huecord
+        run: |
+          find . -depth \( -name "*HueCord*" -o -name "*Huecord*" -o -name "*huecord*" \) \
+            ! -path "./.git/*" | while read p; do
+            new="$(echo "$p" | sed -e 's/HueCord/KaosCord/g' -e 's/Huecord/Kaoscord/g' -e 's/huecord/kaoscord/g')"
+            if [ "$p" != "$new" ]; then
+              mkdir -p "$(dirname "$new")"
+              git mv "$p" "$new" 2>/dev/null || mv "$p" "$new"
+            fi
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "fix: rename huecord files to kaoscord"
+          git push
