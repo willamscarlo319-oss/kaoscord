@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT }}
       - name: Extract tar
         run: |
           tar xzf kaoscord-fork.tar.gz --strip-components=1
