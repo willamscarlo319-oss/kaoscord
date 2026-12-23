@@ -1,0 +1,54 @@
+name: Rebrand Visual
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebrand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT }}
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Generate launcher icons
+        run: |
+          SRC=kaoscord-logo.png
+          declare -A SIZES=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+          for dpi in "${!SIZES[@]}"; do
+            dir="android/src/main/res/mipmap-$dpi"
+            mkdir -p "$dir"
+            size="${SIZES[$dpi]}"
+            convert "$SRC" -resize "${size}x${size}" "$dir/ic_launcher.png"
+            convert "$SRC" -resize "${size}x${size}" "$dir/ic_launcher_round.png"
+          done
+
+      - name: Replace banner
+        run: cp kaoscord-banner.png assets/banner.png && rm -f assets/banner.svg
+
+      - name: Patch AndroidManifest with icon
+        run: |
+          MANIFEST=android/src/main/AndroidManifest.xml
+          if [ -f "$MANIFEST" ]; then
+            grep -q 'android:icon=' "$MANIFEST" || \
+              sed -i 's|<application|<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="KaosCord"|' "$MANIFEST"
+          fi
+
+      - name: Set APK filename to kaoscord
+        run: |
+          GRADLE=android/build.gradle.kts
+          grep -q 'archivesName' "$GRADLE" || \
+            sed -i '/^android {/a\    base { archivesName.set("kaoscord") }' "$GRADLE"
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "rebrand: logo, banner, APK name"
+          git push
