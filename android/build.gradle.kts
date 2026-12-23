@@ -10,6 +10,7 @@ kotlin {
 }
 
 android {
+    base { archivesName.set("kaoscord") }
     namespace = "app.kaoscord.xposed"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
